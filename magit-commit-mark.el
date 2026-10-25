@@ -502,7 +502,10 @@ useful for merge commits that show branching lines."
     (save-restriction
       (let ((range (magit-commit-mark--region-range-or-all)))
         (narrow-to-region (car range) (cdr range)))
-      (goto-char (point-min))
+      ;; Step backwards so commits are reported oldest first.
+      ;; Useful for cherry picking (for example), so as not to reverse the order.
+      (goto-char (point-max))
+      (goto-char (pos-bol))
       (let ((search t)
             (flag (ash 1 bit)))
         (while search
@@ -513,7 +516,7 @@ useful for merge commits that show branching lines."
                   (unless (zerop (logand value flag))
                     ;; NOTE: Consider logging to a dedicated buffer.
                     (message "%s" sha1))))))
-          (unless (zerop (forward-line 1))
+          (unless (zerop (forward-line -1))
             (setq search nil)))))))
 
 
