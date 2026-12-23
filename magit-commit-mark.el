@@ -143,7 +143,7 @@ This must not be longer than the value used when displaying the log."
 (defun magit-commit-mark--get-context-vars-or-error ()
   "Return the repository directory name and SHA1 from the current context (or error)."
   (declare (important-return-value t))
-  (let ((repo-dir (magit-commit-mark--get-repo-dir)))
+  (let ((repo-dir (magit-commit-mark--get-repo-dir-or-error)))
     (let ((sha1 (magit-commit-mark--get-sha1-at-point-or-error)))
       (cons repo-dir sha1))))
 
@@ -441,7 +441,7 @@ useful for merge commits that show branching lines."
   "Move in direction DIR to the next commit with BIT set to STATE."
   (declare (important-return-value t))
   ;; NOTE: don't depend on the display state, access the hash table directly.
-  (let* ((repo-dir (magit-commit-mark--get-repo-dir))
+  (let* ((repo-dir (magit-commit-mark--get-repo-dir-or-error))
          (repo-hash (magit-commit-mark--hash-ensure repo-dir))
          (flag (ash 1 bit))
          (point-prev nil)
@@ -594,7 +594,7 @@ Needed so we can be sure to view the required number of SHA1 chars."
 (defun magit-commit-mark--font-lock-fontify-region (point-beg point-end)
   "Update commit mark overlays between POINT-BEG and POINT-END."
   (declare (important-return-value nil))
-  (let ((repo-dir (magit-commit-mark--get-repo-dir)))
+  (when-let* ((repo-dir (magit-commit-mark--get-repo-dir)))
     (let ((repo-hash (magit-commit-mark--hash-ensure repo-dir)))
       (magit-commit-mark--overlay-refresh-range repo-hash point-beg point-end))))
 
