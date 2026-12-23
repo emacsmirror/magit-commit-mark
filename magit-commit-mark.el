@@ -392,7 +392,7 @@ See `magit-commit-mark--hash-ensure' for REPO-DIR and NO-FILE-READ arguments."
             ('set (logior value flag))
             ('clear (logand value (lognot flag)))
             ('toggle (logxor value flag))
-            (_ (message "Unknown action %S" action)))))
+            (_ (error "Unknown action %S" action)))))
 
     ;; When the result is true, the value changed, update the file.
     (when (cond
